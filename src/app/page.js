@@ -49,8 +49,8 @@ export default function Home() {
      * - Limite : 3 événements maximum
      */
     const upcomingEvents = events
-        ?.filter(event => new Date(event.date) >= new Date())
-        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        ?.filter(event => new Date(`${event.date} ${event.time}`) > new Date())
+        .sort((a, b) => new Date(`${a.date} ${a.time}`) - new Date(`${b.date} ${b.time}`))
         .slice(0, 3);
 
     return (
@@ -59,7 +59,7 @@ export default function Home() {
             {/* Section principale avec gradient et CTA */}
             <section className="relative bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 text-white">
                 {/* Pattern de grille décoratif en arrière-plan */}
-                <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
+                <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10 pointer-events-none" />
 
                 {/* Contenu du hero */}
                 <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32">
@@ -92,8 +92,8 @@ export default function Home() {
                     </div>
                 </div>
 
-                {/* Vague décorative pour transition fluide vers la section suivante */}
-                <div className="absolute bottom-0 left-0 right-0">
+                {/* Vague décorative pour transition fluide vers la section suivante — pointer-events-none so it doesn't block clicks on the hero buttons */}
+                <div className="absolute bottom-0 left-0 right-0 pointer-events-none">
                     <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M0 120L60 110C120 100 240 80 360 70C480 60 600 60 720 65C840 70 960 80 1080 85C1200 90 1320 90 1380 90L1440 90V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="#F9FAFB"/>
                     </svg>

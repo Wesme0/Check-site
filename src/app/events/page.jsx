@@ -1,6 +1,8 @@
 'use client';
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect } from "react";
 import { useEventsFiltered } from "@/hooks/useEvent";
 import { useCategories } from "@/hooks/useCategory";
 import EventCard from "@/components/EventCard";
@@ -31,6 +33,16 @@ export default function EventsPage() {
     } = useEventsFiltered();
 
     const { categories } = useCategories();
+
+    // Wire the ?category=<id> query param (used by the home page category cards)
+    // to the events filter, so that following a category link actually filters.
+    const searchParams = useSearchParams();
+    useEffect(() => {
+        const cat = searchParams.get('category');
+        if (cat && String(cat) !== String(categoryFilter)) {
+            setCategoryFilter(cat);
+        }
+    }, [searchParams, categoryFilter, setCategoryFilter]);
 
     return (
         <div className="min-h-screen bg-gray-50">

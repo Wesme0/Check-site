@@ -48,6 +48,7 @@ const PUBLIC_PATHS = [
     '/contact',       // Contact page
     '/events',        // Event listing and details
     '/mentions-legales',
+    '/users/new',     // User registration page is public
     '/api/login',     // Login API endpoint
     '/api/logout',    // Logout must be accessible to clear the cookie
     '/api/events',    // Reading events is public
@@ -57,6 +58,7 @@ const PUBLIC_PATHS = [
     '/_next',         // Next.js internal assets
     '/favicon.ico',
     '/events/',       // Individual event pages are public to read
+    '/users/new/',    // Registration sub-paths are public
 ];
 
 /**
