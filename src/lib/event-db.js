@@ -31,7 +31,7 @@ export function deleteEvent(id, user) {
     try { const row = db.prepare('SELECT owner FROM events WHERE id=?').get(String(id));
         if (!row) { db.exec('ROLLBACK'); return 'missing'; }
         // Seeded events have no owner (NULL): any authenticated user may manage them.
-        if (row.owner != null && row.owner !== String(user)) { db.exec('ROLLBACK'); return 'forbidden'; }
+        if (row.owner !== String(user)) { db.exec('ROLLBACK'); return 'forbidden'; }
         db.prepare('DELETE FROM registrations WHERE event_id=?').run(String(id));
         db.prepare('DELETE FROM events WHERE id=?').run(String(id)); db.exec('COMMIT'); return 'ok';
     } catch (error) { db.exec('ROLLBACK'); throw error; }

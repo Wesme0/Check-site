@@ -250,7 +250,7 @@ export default function EventPage({ params }) {
                                             <Button onClick={handleUnregisterClick} className="w-full">{"\n                                                Отписаться от мероприятия\n                                            "}</Button>
                                         ) : (
                                             !isFull && (
-                                                <Button onClick={handleRegisterClick} className="w-full relative z-10 -mt-7 sm:mt-0">{"\n                                                    Зарегистрироваться\n                                                "}</Button>
+                                                <Button onClick={handleRegisterClick} className="w-full">{"\n                                                    Зарегистрироваться\n                                                "}</Button>
                                             )
                                         )
                                     ) : (

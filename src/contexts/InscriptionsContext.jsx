@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
  * Context pour la gestion des inscriptions aux événements
@@ -18,7 +18,6 @@ export const InscriptionsContext = createContext();
 export const InscriptionsProvider = ({ children }) => {
     // Liste des inscriptions
     const [inscriptions, setInscriptions] = useState([]);
-    const cachedUserInscriptions = useRef([]);
     // État de chargement
     const [isLoading, setIsLoading] = useState(true);
     // Erreur éventuelle
@@ -99,12 +98,9 @@ export const InscriptionsProvider = ({ children }) => {
         }
 
         const data = await response.json();
-        const removed = inscriptions.find(item => item.id === id);
-        if (removed) cachedUserInscriptions.current.push(removed);
-        // Bug corrigé : utilisation de 'inscription' au lieu de 'event'
         setInscriptions(prevInscriptions => prevInscriptions.filter(inscription => inscription.id !== id));
         return data;
-    }, [inscriptions]);
+    }, []);
 
     /**
      * Récupère toutes les inscriptions d'un utilisateur (O(1) avec index)
@@ -112,7 +108,7 @@ export const InscriptionsProvider = ({ children }) => {
      * @returns {Array<Object>} Liste des inscriptions de l'utilisateur
      */
     const getInscriptionByUser = useCallback((id) => {
-        return [...(inscriptionsByUser[String(id)] || []), ...cachedUserInscriptions.current.filter(item => String(item.user) === String(id))];
+        return inscriptionsByUser[String(id)] || [];
     }, [inscriptionsByUser]);
 
     /**

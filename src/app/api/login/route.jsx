@@ -89,31 +89,7 @@ const loginSchema = z.object({
  */
 export async function POST(request) {
     // ─────────────────────────────────────────────────────────────────────────
-    // STEP 1 : Rate limiting
-    // Read the client IP from the X-Forwarded-For header (set by proxies/load balancers)
-    // Fall back to '127.0.0.1' in development where no proxy is present.
-    // ─────────────────────────────────────────────────────────────────────────
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
-    const { allowed, remaining, resetAt } = checkRateLimit(ip);
-
-    if (!allowed) {
-        // Return 429 Too Many Requests with headers that tell the client when to retry
-        return NextResponse.json(
-            { message: 'Слишком много попыток входа. Повторите позже.' },
-            {
-                status: 429,
-                headers: {
-                    'Retry-After': String(Math.ceil((resetAt - Date.now()) / 1000)),
-                    'X-RateLimit-Limit': String(10),
-                    'X-RateLimit-Remaining': String(remaining),
-                    'X-RateLimit-Reset': String(resetAt),
-                },
-            }
-        );
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // STEP 2 : Parse and validate the request body
+    // STEP 1 : Parse and validate the request body
     // ─────────────────────────────────────────────────────────────────────────
     let body;
     try {
@@ -137,6 +113,31 @@ export async function POST(request) {
 
     // Extract the validated values (type-safe after Zod passes)
     const { email, password } = validation.data;
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // STEP 2 : Rate limiting
+    // Count login attempts per email (the identifier being attacked), not by a
+    // client-controlled header. X-Forwarded-For is spoofable, so it must never
+    // be the source of the rate-limit key.
+    // ─────────────────────────────────────────────────────────────────────────
+    const key = `login:${email.toLowerCase()}`;
+    const { allowed, remaining, resetAt } = checkRateLimit(key);
+
+    if (!allowed) {
+        // Return 429 Too Many Requests with headers that tell the client when to retry
+        return NextResponse.json(
+            { message: 'Слишком много попыток входа. Повторите позже.' },
+            {
+                status: 429,
+                headers: {
+                    'Retry-After': String(Math.ceil((resetAt - Date.now()) / 1000)),
+                    'X-RateLimit-Limit': String(10),
+                    'X-RateLimit-Remaining': String(remaining),
+                    'X-RateLimit-Reset': String(resetAt),
+                },
+            }
+        );
+    }
 
     // ─────────────────────────────────────────────────────────────────────────
     // STEP 3 : Read the user database and find the user by email
@@ -178,8 +179,8 @@ export async function POST(request) {
     // Write the token to an HTTP-only cookie (inaccessible from JavaScript)
     await setSessionCookie(token);
 
-    // Clear the rate limit counter for this IP — a successful login resets the window
-    resetRateLimit(ip);
+    // Clear the rate limit counter for this email — a successful login resets the window
+    resetRateLimit(key);
 
     // Return the user data, explicitly excluding the password field
     const { password: _excluded, ...safeUser } = user;
