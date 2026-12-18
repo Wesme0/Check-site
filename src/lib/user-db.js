@@ -29,8 +29,10 @@ if (!seeded) {
     }
 }
 
-// Demo credentials keep the local preview usable on a fresh database.
-if (!db.prepare('SELECT id FROM users WHERE email = ? COLLATE NOCASE').get('test-local@example.com')) {
+// Demo credentials: disabled by default. Never hardcode a known password into the app
+// on every fresh database — it is a backdoor. Opt in with EVENTFLOW_DEMO_USER=1 only
+// when a local demo account is genuinely wanted.
+if (process.env.EVENTFLOW_DEMO_USER === '1' && !db.prepare('SELECT id FROM users WHERE email = ? COLLATE NOCASE').get('test-local@example.com')) {
     db.prepare('INSERT OR IGNORE INTO users (id, firstname, lastname, email, password) VALUES (?, ?, ?, ?, ?)')
         .run('demo-local', 'Тестовый', 'Пользователь', 'test-local@example.com', bcrypt.hashSync('testpass123', 12));
 }

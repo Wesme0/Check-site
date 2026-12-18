@@ -64,7 +64,7 @@ export default function EventPage({ params }) {
     const eventDate = new Date(`${event.date} ${event.time}`);
     const dateTimeStamp = eventDate.getTime();
     const now = (new Date()).getTime();
-    const isPastEvent = dateTimeStamp < now;
+    const isPastEvent = dateTimeStamp <= now;
 
 
     const category = getCategory(event.category);
